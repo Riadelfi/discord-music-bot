@@ -6,6 +6,7 @@
 
 **A lightweight, self-hosted Discord slash-command bot for YouTube playback, local audio uploads, timestamp seeking, and voice channel utilities.**
 
+[![Latest Release](https://img.shields.io/github/v/release/Riadelfi/discord-music-bot?style=for-the-badge&color=5865F2)](https://github.com/Riadelfi/discord-music-bot/releases/latest)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![discord.py 2.7+](https://img.shields.io/badge/discord.py-2.7%2B-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://github.com/Rapptz/discord.py)
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Audio%20Engine-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
@@ -78,21 +79,28 @@ Invite your bot with scopes **`bot`** and **`applications.commands`**, and grant
 
 *(Optional)* Enable **Message Content Intent** under **Bot → Privileged Gateway Intents** so typing `stop` in chat stops active voice loops.
 
-### 2. Clone & Install (Windows)
+### 2. Install & Run (Windows)
+
+First, install FFmpeg if you don't already have it:
 
 ```powershell
-# 1. Install FFmpeg (if not already installed)
 winget install --id Gyan.FFmpeg -e
+```
 
-# 2. Clone the repository
+#### Option A — Download Release ZIP *(No Git required)*
+1. Download the latest **`discord-music-bot-v*.zip`** from the [Releases page](https://github.com/Riadelfi/discord-music-bot/releases/latest).
+2. Extract the ZIP folder anywhere on your PC.
+3. Double-click **`setup.bat`** to install dependencies and create `.env`.
+4. Open **`.env`**, paste your `DISCORD_TOKEN`, and double-click **`start.bat`**.
+
+#### Option B — Clone with Git
+```powershell
 git clone https://github.com/Riadelfi/discord-music-bot.git
 cd discord-music-bot
-
-# 3. Run the automated setup script
 .\setup.bat
 ```
 
-Open the newly created `.env` file and paste your `DISCORD_TOKEN`, then launch the bot:
+Open the newly created `.env` file, paste your `DISCORD_TOKEN`, and start the bot:
 
 ```powershell
 .\start.bat
