@@ -44,6 +44,7 @@ MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "100"))
 IDLE_TIMEOUT = int(os.getenv("IDLE_TIMEOUT_SECONDS", "300"))
 EMPTY_CHANNEL_TIMEOUT = int(os.getenv("EMPTY_CHANNEL_TIMEOUT_SECONDS", "60"))
 DEFAULT_VOLUME = int(os.getenv("DEFAULT_VOLUME", "50"))
+YTDLP_COOKIES_FILE = os.getenv("YTDLP_COOKIES_FILE", "").strip()
 
 AUDIO_EXTENSIONS = {
     ".mp3", ".wav", ".ogg", ".oga", ".opus", ".flac", ".m4a", ".aac",
@@ -286,6 +287,21 @@ def _download_youtube_sync(query: str) -> tuple[Path, str, Optional[float]]:
         "match_filter": reject_long,
     }
 
+    cookies_path: Optional[Path] = None
+    if YTDLP_COOKIES_FILE:
+        candidate = Path(YTDLP_COOKIES_FILE)
+        if candidate.is_file():
+            cookies_path = candidate
+        else:
+            log.warning("YTDLP_COOKIES_FILE is set to %s but the file does not exist.", candidate)
+    else:
+        default_cookies = Path(__file__).resolve().parent / "cookies.txt"
+        if default_cookies.is_file():
+            cookies_path = default_cookies
+
+    if cookies_path is not None:
+        opts["cookiefile"] = str(cookies_path)
+
     try:
         with YoutubeDL(opts) as ydl:
             info = ydl.extract_info(target, download=True)
@@ -300,6 +316,12 @@ def _download_youtube_sync(query: str) -> tuple[Path, str, Optional[float]]:
         message = str(exc)
         if f"Tracks longer than {MAX_TRACK_MINUTES} minutes" in message:
             raise TrackError(f"Tracks longer than {MAX_TRACK_MINUTES} minutes aren't allowed.") from None
+        if "Sign in to confirm" in message or "not a bot" in message.lower():
+            log.warning("YouTube bot-check triggered on this server IP. Add cookies.txt (or YTDLP_COOKIES_FILE) to resolve.")
+            raise TrackError(
+                "YouTube blocked this server's IP with a bot check. "
+                "Add a `cookies.txt` file on the server or upload an MP3 instead."
+            ) from None
         raise TrackError(
             "YouTube couldn't provide that track. Try another video, update yt-dlp, "
             "or use an uploaded MP3 instead."
